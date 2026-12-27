@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>2 ไดโน แอดมิน</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<style>body{font-family:'Kanit',sans-serif;background:#121218;color:#fff;margin:0;padding:12px;max-width:760px;margin:auto}
+section{background:#1d1d27;border-radius:14px;padding:12px;margin:10px 0;overflow-x:auto}h1,h2{color:#3fc8ff;margin:4px 0}
+select,input{font:inherit;padding:8px;border-radius:8px;border:1px solid #33334a;background:#000;color:#fff;max-width:100%}
+button{font:inherit;font-weight:600;padding:8px 14px;border:0;border-radius:10px;background:#4dffb4;margin:2px;cursor:pointer}button.pink{background:#ff4fa3;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #33334a;padding:5px;text-align:left}</style></head>
+<body><h1>2 ไดโน · แผงแอดมิน</h1><div id="app">กำลังโหลด...</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
+<script>
+// ค่าเหล่านี้เปิดเผยได้ (publishable key) ความปลอดภัยอยู่ที่ RLS และฟังก์ชันฝั่งเซิร์ฟเวอร์
+const TWODINO={url:'https://ftgqmhohvyhtofvyakum.supabase.co',key:'sb_publishable_BxInTWQ9XlveRk8FXX8EQw_lQVvLoJ5',emailRecovery:false};
+
+const SKINS=[["0", "ไดโนเงามรณะ"], ["1", "ไดโนกลองสแนร์"], ["2", "ไดโนดุริยางค์"], ["3", "ไดโนเมืองเพชร"], ["4", "ไดโนผ้าเหลือง"], ["5", "ไดโนฟักทอง"], ["6", "ไดโนเกมเมอร์"], ["7", "ไดโน COOL TONO"], ["8", "ไดโนนักเรียน ม.3/1"], ["9", "ไดโนนักปราชญ์"], ["10", "ราชาไดโน"], ["11", "ไดโนหน่วยพิเศษ"], ["12", "ไดโนซานต้า"], ["13", "ไดโนเชฟกระทะเหล็ก"], ["14", "คุณหมอไดโน"], ["15", "ไดโนนักเตะเบอร์ 10"], ["g_leaf", "ไดโนใบไม้"], ["g_ice", "ไดโนน้ำแข็ง"], ["g_lava", "ไดโนลาวา"], ["g_shadow", "ไดโนมิติเงา"], ["g_cosmic", "ไดโนจักรวาล"], ["r_royal", "ราชาเพลิงม่วง"], ["r_bolt", "สายฟ้าสีคราม"], ["r_fire", "อสูรเพลิง"], ["r_celestial", "เทพปีกสวรรค์"], ["r_tony", "โทนี่สายแดนซ์"], ["d_red", "ไดโนเพลิงแดง"], ["d_blue", "ไดโนคริสตัลน้ำแข็ง"], ["d_demon", "จอมมารปีกแดง"], ["d_king", "ราชาทองคำ"], ["d_pink", "ไดโนหัวใจชมพู"], ["d_green", "ไดโนคูลเขียว"], ["d_void", "อสูรมิติม่วง"], ["d_astro", "นักบินอวกาศ"], ["d_lava", "ราชันลาวา"], ["d_rainbow", "ยูนิคอร์นสายรุ้ง"], ["d_box", "ไดโนกล่องกระดาษ"], ["x_santa", "ซานต้าไดโน"], ["x_dragon", "มังกรคริสต์มาส"], ["b_0", "ฟาโรห์น้อย"], ["b_1", "ฟาโรห์สุดคูล"], ["b_2", "ราชาสิงห์วัว"], ["b_3", "เทวดาสิงห์วัว"], ["b_4", "ปีศาจจิ๋ว"], ["b_5", "สิงห์เยือกแข็ง"], ["b_6", "ทูตสวรรค์ทองคำ"], ["b_7", "จอมเวทมิติ"], ["b_8", "ซานต้าสิงห์วัว"], ["c_0", "ควายน้อย"], ["c_1", "ควายคูล"], ["c_2", "ควายฮิปฮอป"], ["c_3", "พญาควาย"], ["c_4", "ควายเทวดา"], ["c_5", "ควายอสูรแดง"], ["c_6", "ควายสายฟ้าน้ำแข็ง"], ["c_7", "ควายทองคำ"], ["c_8", "ควายจักรวาล"]];
+const sb=supabase.createClient(TWODINO.url,TWODINO.key,{auth:{storageKey:'twodino_admin',storage:sessionStorage}});
+const $=q=>document.querySelector(q),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rpc=async(n,a)=>{const{data,error}=await sb.rpc(n,a);if(error)throw new Error(error.message);return data};
+const fn=async body=>{const{data,error}=await sb.functions.invoke('account',{body});if(error){let c='NET';try{c=(await error.context.json()).error}catch(e){}throw new Error(c)}return data};
+const table=(heads,rows)=>`<table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const btn=(a,label,k='',v='',cls='')=>`<button class="${cls}" data-a="${a}" data-k="${esc(k)}" data-v="${esc(v)}">${label}</button>`;
+function login(note=''){app.innerHTML=`<section><h2>เข้าสู่ระบบแอดมิน</h2><p>${esc(note)}</p><form id="lf"><input name="identifier" placeholder="ชื่อผู้ใช้" required> <input name="password" type="password" placeholder="รหัสผ่าน" required> <button>เข้า</button></form></section>`}
+async function home(){
+  let o;try{o=await rpc('admin_overview')}catch(e){await sb.auth.signOut({scope:'local'});return login(/NOT_ADMIN/.test(e.message)?'บัญชีนี้ไม่มีสิทธิ์แอดมิน':'เข้าไม่ได้: '+e.message)}
+  const n=[['บัญชีทั้งหมด',o.accounts],['ใช้งาน 30 วัน',o.active_30d],['สมัครใหม่ 7 วัน',o.new_7d],['ผู้เล่นวันนี้ (24 ชม.)',o.dau],['ผู้เล่น 7 วัน',o.wau],['รอบที่เล่น',o.sessions],['เหรียญที่แจก',o.coins_distributed],['ธุรกรรม',o.transactions],['ขนาดฐานข้อมูล (MB / 500)',(o.db_bytes/1048576).toFixed(1)]];
+  app.innerHTML=`<section><h2>ประกาศและของขวัญ</h2>${btn('announce','📢 ประกาศ')}${btn('unannounce','ลบประกาศ','','','pink')}${btn('grantall','🎁 แจกเหรียญทุกคน')}</section>
+  <section><h2>ภาพรวม</h2>${table(['รายการ','ค่า'],n)}${btn('reload','รีเฟรช')}${btn('backup','⬇️ สำรองข้อมูล')}${btn('out','ออกจากระบบ','','','pink')}</section>
+  <section><h2>ผู้เล่น</h2><form id="sf"><input name="q" placeholder="ขึ้นต้นด้วย..."> <button>ค้นหา</button></form><div id="detail"></div><div id="players"></div></section>
+  <section><h2>รหัสเชิญ</h2>${table(['รหัส','เหลือ',''],o.invites.map(i=>[esc(i.code),i.uses_left,btn('invite','ปิด',i.code,0,'pink')]))}${btn('newinvite','สร้างรหัสใหม่')}</section>
+  <section><h2>รางวัลและไบโอม</h2>${table(['ค่า','ตอนนี้',''],Object.entries(o.config).sort().map(([k,v])=>[k,v,btn('config','แก้',k,v)]))}</section>
+  <section><h2>ราคาไอเทม</h2>${table(['ไอเทม','ราคา',''],o.items.map(i=>[i.kind+':'+i.id,i.prices.join(', '),btn('price','แก้',i.kind+':'+i.id,i.prices.join(','))]))}</section>
+  <section><h2>รางวัลภารกิจ</h2>${table(['ภารกิจ','รางวัล',''],o.missions.map(m=>[esc(m.name),m.reward,btn('mission','แก้',m.id,m.reward)]))}</section>
+  <section><h2>ข้อผิดพลาดล่าสุด</h2>${table(['เวลา','ข้อความ'],o.errors.map(e=>[new Date(e.created_at).toLocaleString('th-TH'),esc(e.message)]))}</section>`;
+  await search();
+}
+async function search(q=''){const r=await rpc('admin_search',{q});$('#players').innerHTML=table(['ผู้ใช้','เหรียญ','สถานะ','สมัคร',''],r.map(p=>[esc(p.username),p.coins,p.status,new Date(p.created_at).toLocaleDateString('th-TH'),btn('view','จัดการ',p.id)+btn('grant','💰 แจกเงิน',p.id)+(p.status==='active'?btn('suspend','แบน',p.id,'','pink'):btn('restore','ปลดแบน',p.id))]))}
+async function view(id){const d=await rpc('admin_player',{p:id}),p=d.profile;
+  $('#detail').innerHTML=`<h2>${esc(p.display_name)} (@${esc(p.username)})</h2><p>${p.id}<br>สถานะ ${p.status} · XP ${p.xp} · สมัคร ${new Date(p.created_at).toLocaleString('th-TH')}</p>${p.status==='active'?btn('suspend','ระงับบัญชี',id,'','pink'):btn('restore','คืนสถานะ',id)}${btn('reset','ออกรหัสผ่านชั่วคราว',id)}${btn('grant','💰 แจกเหรียญ',id)}${btn('gems','💎 แจกเพชร',id)}${btn('box','📦 กล่องสิงห์วัว',id,'b')}${btn('box','🐃 กล่องควายซิ่ง',id,'c')}
+  <p><select id="skin">${SKINS.map(([i,n])=>`<option value="${esc(i)}">${esc(n)} (${esc(i)})</option>`).join('')}</select>${btn('skin','🔓 ปลดล็อคสกิน',id)}${btn('unskin','ลบสกิน',id,'','pink')}${btn('allskins','ปลดล็อคทุกสกิน',id)}</p>
+  ${table(['สถิติ','ค่า'],Object.entries(d.stats).filter(([k])=>k!=='user_id').map(([k,v])=>[k,v]))}${table(['ธุรกรรม','จำนวน','คงเหลือ','เวลา'],d.transactions.map(t=>[esc(t.description),t.amount,t.new_balance,new Date(t.created_at).toLocaleString('th-TH')]))}`}
+document.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  try{if(e.target.id==='lf'){const r=await fn({action:'login',...d});await sb.auth.setSession(r.session);await home()}else await search(d.q)}catch(x){alert(x.message)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,v}=b.dataset;
+  try{
+    if(a==='reload')return home();
+    if(a==='out'){await sb.auth.signOut();return login()}
+    if(a==='view')return view(k);
+    if(a==='backup'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(await rpc('admin_backup'))],{type:'application/json'}));l.download='two-dino-backup-'+new Date().toISOString().slice(0,10)+'.json';l.click();return}
+    if(a==='reset'){if(!confirm('ออกรหัสผ่านชั่วคราว และออกจากระบบทุกอุปกรณ์ของผู้เล่น?'))return;return prompt('รหัสผ่านชั่วคราว (ส่งให้เจ้าของบัญชีเท่านั้น)',(await fn({action:'admin_reset',userId:k})).tempPassword)}
+    if(a==='announce'||a==='unannounce'){const m=a==='announce'?prompt('ข้อความประกาศ (ไม่เกิน 300 ตัวอักษร)'):'';if(m===null||(a==='announce'&&!m.trim()))return;if(a==='unannounce'&&!confirm('ลบประกาศ?'))return;await rpc('admin_announce',{msg:m});return alert('เรียบร้อย')}
+    if(a==='grant'||a==='grantall'){const x=Number(prompt('จำนวนเหรียญ (1 - 10,000,000)'));if(!Number.isInteger(x)||x<1||x>10000000)return;if(!confirm('แจก '+x.toLocaleString()+' เหรียญ'+(a==='grantall'?' ให้ทุกคน':'')+'?'))return;const n=await rpc('admin_grant',{p:a==='grant'?k:null,amt:x,idem:crypto.randomUUID()});alert('แจกแล้ว '+n+' บัญชี');if(a==='grant')await view(k);return}
+    const give=(t,i=null,n=null)=>rpc('admin_give',{p:k,p_type:t,p_item:i,p_n:n});
+    if(a==='gems'||a==='box'){const n=Number(prompt(a==='gems'?'จำนวนเพชร':'จำนวนกล่อง (1-1000)'));if(!Number.isInteger(n)||n<1)return;await give(a,v||null,n);alert('แจกแล้ว');return view(k)}
+    if(a==='skin'||a==='unskin'){await give(a,$('#skin').value);alert('เรียบร้อย');return}
+    if(a==='allskins'){if(!confirm('ปลดล็อคทุกสกินให้บัญชีนี้?'))return;for(const[i]of SKINS)await give('skin',i);alert('ปลดล็อคครบแล้ว');return}
+    let value=v,key=k;
+    if(a==='suspend'||a==='restore'){if(!confirm('ยืนยัน?'))return}
+    else if(a==='newinvite'){const uses=prompt('ใช้ได้กี่ครั้ง','40');if(!uses)return;key='CLASS-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();value=uses}
+    else if(a!=='invite'){value=prompt('ค่าใหม่สำหรับ '+k,v);if(value===null)return;if(a==='price')value='{'+value+'}'}
+    await rpc('admin_set',{p_action:a==='newinvite'?'invite':a,p_key:key,p_value:String(value)});await home();
+  }catch(x){alert(x.message)}});
+sb.auth.getSession().then(({data})=>data.session?home():login());
+</script></body></html>
